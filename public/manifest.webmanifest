@@ -1,0 +1,33 @@
+{
+  "name": "Robo Climb — Neon Ascent",
+  "short_name": "Robo Climb",
+  "description": "Punishing, precision 3D neon tower platformer built with Three.js, Rapier3D physics, procedural synthwave audio, and mobile touch controls.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070812",
+  "theme_color": "#070812",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["games", "action", "arcade"]
+}
