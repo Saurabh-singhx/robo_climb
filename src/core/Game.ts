@@ -14,6 +14,12 @@ import { CameraRig } from '../player/CameraRig';
 import { Player } from '../player/Player';
 import { PlayerView } from '../player/PlayerView';
 import { generateDailyTower } from '../systems/DailySeed';
+import {
+  initAnalytics,
+  trackEvent,
+  trackLevelCompleted,
+  trackLevelStarted,
+} from '../systems/Analytics';
 import { GhostRecorder } from '../systems/GhostRecorder';
 import { ProgressTracker } from '../systems/Progress';
 import { SaveSystem } from '../systems/SaveSystem';
@@ -146,7 +152,7 @@ export class Game {
       },
       onRestart: () => {
         this.maybeEnterMobileFullscreen();
-        void this.startLevel(this.activeLevel);
+        void this.startLevel(this.activeLevel, true);
       },
       onMainMenu: () => this.setFlow('title'),
       onUpdateSettings: (s) => this.progress.saveSettings(s),
@@ -215,6 +221,7 @@ export class Game {
 
   /** Renders Title screen immediately for instant LCP, initializes Rapier WASM, and starts loop. */
   public async start(): Promise<void> {
+    initAnalytics();
     this.bindEventBus();
     this.applySettings(this.progress.getSave().settings);
     this.flow.start(this);
@@ -237,7 +244,7 @@ export class Game {
   }
 
   /** Starts or restarts a specific level or Daily Tower. */
-  public async startLevel(level: LevelDefinition): Promise<void> {
+  public async startLevel(level: LevelDefinition, isRestart = false): Promise<void> {
     this.audioEngine.unlock();
     if (this.readyPromise) await this.readyPromise;
     this.loadLevelIntoWorld(level);
@@ -247,6 +254,7 @@ export class Game {
     this.sfx.setMusicKey(level.music.rootMidi);
     this.music.configure(level.music, hashStringToSeed(level.id));
     this.setFlow('playing');
+    trackLevelStarted(level, isMobileTouchDevice(), isRestart);
     this.toasts.show(`${level.name} — ${level.subtitle}`, 'info', 2800);
   }
 
@@ -387,6 +395,7 @@ export class Game {
     a.href = url;
     a.download = `robo-climb-${this.activeLevel.id}-${Date.now()}.png`;
     a.click();
+    trackEvent('photo_captured', { levelId: this.activeLevel.id });
     this.toasts.show('Screenshot saved!', 'info', 1800);
   }
 
@@ -561,6 +570,11 @@ export class Game {
       this.toasts.show(`-${e.lostMeters}m · ${this.toasts.pickNextTaunt()}`, 'taunt', 2800);
     });
     this.bus.on('checkpoint:reached', (e) => {
+      trackEvent('checkpoint_reached', {
+        levelId: this.activeLevel.id,
+        order: e.order,
+        fake: e.fake,
+      });
       if (e.fake) {
         this.sfx.playFakeReveal();
         this.toasts.show('FAKE CHECKPOINT! Not saved.', 'taunt', 2400);
@@ -584,12 +598,19 @@ export class Game {
     this.bus.on('platform:fakeReveal', () => this.sfx.playFakeReveal());
     this.bus.on('milestone:reached', (e) => {
       this.sfx.playMilestone();
+      trackEvent('milestone_reached', { levelId: this.activeLevel.id, meters: e.meters });
       this.toasts.show(`${e.meters}m ALTITUDE REACHED!`, 'milestone', 2600);
     });
     this.bus.on('level:complete', () => {
       if (this.flow.state !== 'playing') return;
       this.sfx.playLevelComplete();
       const { isNewBest } = this.progress.recordCompletion(this.ghostRecorder.getRecordedSamples());
+      trackLevelCompleted(
+        this.activeLevel,
+        this.progress.runTimeSec,
+        this.progress.runFalls,
+        isNewBest,
+      );
       const next = LEVELS.find((l) => l.index === this.activeLevel.index + 1);
       this.setFlow('results');
       this.menus.showResults(

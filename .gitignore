@@ -6,3 +6,6 @@ playwright-report/
 .wrangler/
 .DS_Store
 *.log
+.env
+.env.*
+!.env.example
