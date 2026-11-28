@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../../src/core/Config';
-import { computeTouchJoystickState } from '../../src/core/TouchControls';
+import {
+  computeTouchJoystickState,
+  createDragLookTracker,
+  stepDragLookTracker,
+} from '../../src/core/TouchControls';
+import { CameraRig } from '../../src/player/CameraRig';
 import { PlayerController } from '../../src/player/PlayerController';
 
 const flatGround = {
@@ -112,5 +117,31 @@ describe('Mobile Touch Joystick & Controls Logic', () => {
     expect(dashRes.dashed).toBe(true);
     expect(ctrl.state.dashAvailable).toBe(false);
     expect(Math.hypot(ctrl.state.vx, ctrl.state.vz)).toBeCloseTo(CONFIG.player.dashSpeed, 3);
+  });
+
+  it('supports drag-to-look while holding Jump/Dash buttons without tap jitter', () => {
+    const tracker = createDragLookTracker(300, 200, false);
+    // Tiny 2px tap jitter does not trigger camera rotation
+    expect(stepDragLookTracker(tracker, 302, 201, 1)).toBeNull();
+    expect(tracker.active).toBe(false);
+
+    // Dragging beyond slop while holding Jump emits scaled deltas and rotates CameraRig
+    const delta = stepDragLookTracker(tracker, 340, 180, 1.5);
+    expect(delta).not.toBeNull();
+    expect(delta!.dx).toBeGreaterThan(0);
+    expect(delta!.dy).toBeLessThan(0);
+
+    const rig = new CameraRig(16 / 9);
+    const initialYaw = rig.yaw;
+    rig.applyLook(delta!.dx, delta!.dy);
+    expect(rig.yaw).toBeLessThan(initialYaw);
+
+    // Dedicated look surface responds immediately (slop = 0) and ignores NaN
+    const surface = createDragLookTracker(100, 100, true);
+    expect(stepDragLookTracker(surface, Number.NaN, 100, 1, 0)).toBeNull();
+    const sDelta = stepDragLookTracker(surface, 120, 110, 1, 0);
+    expect(sDelta).not.toBeNull();
+    expect(sDelta!.dx).toBeCloseTo(20 * 0.0052, 6);
+    expect(sDelta!.dy).toBeCloseTo(10 * 0.0052, 6);
   });
 });

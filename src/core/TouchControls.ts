@@ -11,6 +11,47 @@ export interface TouchJoystickState {
 }
 
 const JOYSTICK_DEADZONE = 0.16;
+const TOUCH_LOOK_SCALE = 0.0052;
+const BUTTON_LOOK_SLOP_PX = 4;
+
+export interface DragLookTracker {
+  startX: number;
+  startY: number;
+  lastX: number;
+  lastY: number;
+  active: boolean;
+}
+
+/** Creates a drag-look state tracker for touch surfaces and holdable action buttons. */
+export function createDragLookTracker(x: number, y: number, immediate = false): DragLookTracker {
+  return { startX: x, startY: y, lastX: x, lastY: y, active: immediate };
+}
+
+/**
+ * Advances a drag-look tracker and returns scaled camera look deltas once the pointer
+ * has moved past `slopPx` (0 for dedicated look surfaces, small slop for buttons so taps stay steady).
+ */
+export function stepDragLookTracker(
+  tracker: DragLookTracker,
+  x: number,
+  y: number,
+  sensitivity: number,
+  slopPx = BUTTON_LOOK_SLOP_PX,
+): { dx: number; dy: number } | null {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(sensitivity)) return null;
+  if (!tracker.active) {
+    if (Math.hypot(x - tracker.startX, y - tracker.startY) < slopPx) {
+      return null;
+    }
+    tracker.active = true;
+  }
+  const scale = TOUCH_LOOK_SCALE * sensitivity;
+  const dx = (x - tracker.lastX) * scale;
+  const dy = (y - tracker.lastY) * scale;
+  tracker.lastX = x;
+  tracker.lastY = y;
+  return { dx, dy };
+}
 
 /**
  * Pure 360-degree analog virtual joystick evaluator with deadzone rescaling
@@ -119,8 +160,9 @@ export class TouchControls {
   private readonly hooks: TouchActionHooks;
   private joystickPointerId: number | null = null;
   private lookPointerId: number | null = null;
-  private lastLookX = 0;
-  private lastLookY = 0;
+  private lookTracker: DragLookTracker | null = null;
+  private activeButtonLookPointerId: number | null = null;
+  private readonly buttonDragTrackers = new Map<number, DragLookTracker>();
   private jumpPointerIds = new Set<number>();
   private dashPointerIds = new Set<number>();
 
@@ -132,6 +174,9 @@ export class TouchControls {
   public readonly clear = (): void => {
     this.joystickPointerId = null;
     this.lookPointerId = null;
+    this.lookTracker = null;
+    this.activeButtonLookPointerId = null;
+    this.buttonDragTrackers.clear();
     this.moveX = 0;
     this.moveZ = 0;
     this.resetJoystickVisual();
@@ -167,6 +212,7 @@ export class TouchControls {
     this.fullscreenBtn.innerHTML = `${EXPAND_SVG}<span>FULL</span>`;
     this.fullscreenBtn.onpointerdown = (e) => e.stopPropagation();
     this.fullscreenBtn.onclick = () => {
+      this.fullscreenBtn.blur();
       this.hooks.onFirstGesture();
       this.hooks.onFullscreenPress();
     };
@@ -179,6 +225,7 @@ export class TouchControls {
     this.respawnBtn.innerHTML = `${RESPAWN_SVG}<span>RESET</span>`;
     this.respawnBtn.onpointerdown = (e) => e.stopPropagation();
     this.respawnBtn.onclick = () => {
+      this.respawnBtn.blur();
       this.hooks.onFirstGesture();
       this.hooks.onRespawnPress();
     };
@@ -191,6 +238,7 @@ export class TouchControls {
     this.pauseBtn.innerHTML = `${PAUSE_SVG}<span>PAUSE</span>`;
     this.pauseBtn.onpointerdown = (e) => e.stopPropagation();
     this.pauseBtn.onclick = () => {
+      this.pauseBtn.blur();
       this.hooks.onFirstGesture();
       this.hooks.onPausePress();
     };
@@ -262,11 +310,38 @@ export class TouchControls {
     this.setVisible(false);
 
     window.addEventListener('blur', this.clear);
+    window.addEventListener('pointerup', this.onGlobalPointerEnd);
+    window.addEventListener('pointercancel', this.onGlobalPointerEnd);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
   private readonly onVisibilityChange = (): void => {
     if (document.hidden) this.clear();
+  };
+
+  private readonly onGlobalPointerEnd = (event: PointerEvent): void => {
+    const id = event.pointerId;
+    if (id === this.lookPointerId) {
+      this.lookPointerId = null;
+      this.lookTracker = null;
+    }
+    if (id === this.joystickPointerId) {
+      this.joystickPointerId = null;
+      this.moveX = 0;
+      this.moveZ = 0;
+      this.resetJoystickVisual();
+    }
+    this.buttonDragTrackers.delete(id);
+    if (this.activeButtonLookPointerId === id) {
+      this.activeButtonLookPointerId = null;
+    }
+    if (this.jumpPointerIds.delete(id) && this.jumpPointerIds.size === 0) {
+      delete this.jumpBtn.dataset.held;
+      this.hooks.onJumpUp();
+    }
+    if (this.dashPointerIds.delete(id) && this.dashPointerIds.size === 0) {
+      delete this.dashBtn.dataset.held;
+    }
   };
 
   private configureActionButton(
@@ -295,56 +370,76 @@ export class TouchControls {
   }
 
   private bindActionButtons(): void {
-    this.jumpBtn.onpointerdown = (event) => {
+    this.bindDragActionButton(
+      this.jumpBtn,
+      this.jumpPointerIds,
+      () => this.hooks.onJumpDown(),
+      () => this.hooks.onJumpUp(),
+    );
+    this.bindDragActionButton(this.dashBtn, this.dashPointerIds, () => this.hooks.onDashPress());
+  }
+
+  private bindDragActionButton(
+    btn: HTMLButtonElement,
+    pointerIds: Set<number>,
+    onDown: () => void,
+    onUp?: () => void,
+  ): void {
+    btn.onpointerdown = (event) => {
       event.preventDefault();
       event.stopPropagation();
       if (!this.visible) return;
       this.hooks.onFirstGesture();
       try {
-        this.jumpBtn.setPointerCapture(event.pointerId);
+        btn.setPointerCapture(event.pointerId);
       } catch {
         // Ignore synthetic environments without pointer capture
       }
-      this.jumpPointerIds.add(event.pointerId);
-      this.jumpBtn.dataset.held = 'true';
-      this.hooks.onJumpDown();
+      pointerIds.add(event.pointerId);
+      this.buttonDragTrackers.set(
+        event.pointerId,
+        createDragLookTracker(event.clientX, event.clientY, false),
+      );
+      btn.dataset.held = 'true';
+      onDown();
     };
 
-    const releaseJump = (event: PointerEvent) => {
-      if (!this.jumpPointerIds.delete(event.pointerId)) return;
-      if (this.jumpPointerIds.size === 0) {
-        delete this.jumpBtn.dataset.held;
-        this.hooks.onJumpUp();
-      }
-    };
-    this.jumpBtn.onpointerup = releaseJump;
-    this.jumpBtn.onpointercancel = releaseJump;
-    this.jumpBtn.onlostpointercapture = releaseJump;
-
-    this.dashBtn.onpointerdown = (event) => {
-      event.preventDefault();
-      event.stopPropagation();
+    btn.onpointermove = (event) => {
       if (!this.visible) return;
-      this.hooks.onFirstGesture();
-      try {
-        this.dashBtn.setPointerCapture(event.pointerId);
-      } catch {
-        // Ignore synthetic environments without pointer capture
+      const tracker = this.buttonDragTrackers.get(event.pointerId);
+      if (!tracker) return;
+      event.preventDefault();
+      const delta = stepDragLookTracker(
+        tracker,
+        event.clientX,
+        event.clientY,
+        this.lookSensitivity,
+      );
+      if (
+        delta &&
+        this.lookPointerId === null &&
+        (this.activeButtonLookPointerId === null ||
+          this.activeButtonLookPointerId === event.pointerId)
+      ) {
+        this.activeButtonLookPointerId = event.pointerId;
+        this.hooks.onLookDelta(delta.dx, delta.dy);
       }
-      this.dashPointerIds.add(event.pointerId);
-      this.dashBtn.dataset.held = 'true';
-      this.hooks.onDashPress();
     };
 
-    const releaseDash = (event: PointerEvent) => {
-      if (!this.dashPointerIds.delete(event.pointerId)) return;
-      if (this.dashPointerIds.size === 0) {
-        delete this.dashBtn.dataset.held;
+    const release = (event: PointerEvent) => {
+      this.buttonDragTrackers.delete(event.pointerId);
+      if (this.activeButtonLookPointerId === event.pointerId) {
+        this.activeButtonLookPointerId = null;
+      }
+      if (!pointerIds.delete(event.pointerId)) return;
+      if (pointerIds.size === 0) {
+        delete btn.dataset.held;
+        onUp?.();
       }
     };
-    this.dashBtn.onpointerup = releaseDash;
-    this.dashBtn.onpointercancel = releaseDash;
-    this.dashBtn.onlostpointercapture = releaseDash;
+    btn.onpointerup = release;
+    btn.onpointercancel = release;
+    btn.onlostpointercapture = release;
   }
 
   private bindJoystickEvents(): void {
@@ -406,8 +501,7 @@ export class TouchControls {
       event.preventDefault();
       this.hooks.onFirstGesture();
       this.lookPointerId = event.pointerId;
-      this.lastLookX = event.clientX;
-      this.lastLookY = event.clientY;
+      this.lookTracker = createDragLookTracker(event.clientX, event.clientY, true);
       try {
         this.lookSurface.setPointerCapture(event.pointerId);
       } catch {
@@ -416,19 +510,24 @@ export class TouchControls {
     };
 
     this.lookSurface.onpointermove = (event) => {
-      if (event.pointerId !== this.lookPointerId || !this.visible) return;
+      if (event.pointerId !== this.lookPointerId || !this.visible || !this.lookTracker) return;
       event.preventDefault();
-      const dx = event.clientX - this.lastLookX;
-      const dy = event.clientY - this.lastLookY;
-      this.lastLookX = event.clientX;
-      this.lastLookY = event.clientY;
-      const scale = 0.0052 * this.lookSensitivity;
-      this.hooks.onLookDelta(dx * scale, dy * scale);
+      const delta = stepDragLookTracker(
+        this.lookTracker,
+        event.clientX,
+        event.clientY,
+        this.lookSensitivity,
+        0,
+      );
+      if (delta) {
+        this.hooks.onLookDelta(delta.dx, delta.dy);
+      }
     };
 
     const releaseLook = (event: PointerEvent) => {
       if (event.pointerId !== this.lookPointerId) return;
       this.lookPointerId = null;
+      this.lookTracker = null;
     };
 
     this.lookSurface.onpointerup = releaseLook;
@@ -477,6 +576,8 @@ export class TouchControls {
 
   public dispose(): void {
     window.removeEventListener('blur', this.clear);
+    window.removeEventListener('pointerup', this.onGlobalPointerEnd);
+    window.removeEventListener('pointercancel', this.onGlobalPointerEnd);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.container.removeEventListener('contextmenu', this.preventContextMenu);
     this.clear();

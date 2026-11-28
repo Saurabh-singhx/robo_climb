@@ -25,6 +25,7 @@ export interface InputCallbacks {
   onToggleFullscreen: () => void;
   onPointerLockLost: () => void;
   onFirstGesture: () => void;
+  isGameplayActive?: () => boolean;
 }
 
 /**
@@ -112,7 +113,11 @@ export class InputManager {
 
   /** Requests pointer lock on fine-pointer desktop devices for third-person orbit look. */
   public requestPointerLock(): void {
-    if (typeof window !== 'undefined' && !window.matchMedia?.('(pointer: fine)').matches) {
+    const finePointer =
+      typeof window === 'undefined'
+        ? true
+        : (window.matchMedia?.('(pointer: fine)').matches ?? true);
+    if (!finePointer) {
       return;
     }
     if (document.pointerLockElement !== this.canvas && this.canvas.requestPointerLock) {
@@ -158,6 +163,10 @@ export class InputManager {
     const descendHeld = this.keys.has('KeyC') || this.keys.has('ControlLeft');
     let lookX = this.lookDeltaX;
     let lookY = this.lookDeltaY;
+
+    const keyLookSpeed = CONFIG.camera.gamepadSensitivity * this.sensitivityScale * dt;
+    if (this.keys.has('KeyQ')) lookX -= keyLookSpeed;
+    if (this.keys.has('KeyE')) lookX += keyLookSpeed;
 
     const pad = navigator.getGamepads?.()[0] ?? null;
     if (pad) {
@@ -235,6 +244,23 @@ export class InputManager {
         this.callbacks.onFreeCamToggle();
         return;
       }
+      const target = e.target as HTMLElement | null;
+      const editingField =
+        typeof HTMLInputElement !== 'undefined' &&
+        (target instanceof HTMLInputElement ||
+          target instanceof HTMLSelectElement ||
+          target instanceof HTMLTextAreaElement);
+      if (
+        !editingField &&
+        (this.callbacks.isGameplayActive?.() ?? true) &&
+        (e.code === 'Space' ||
+          e.code === 'ArrowUp' ||
+          e.code === 'ArrowDown' ||
+          e.code === 'ArrowLeft' ||
+          e.code === 'ArrowRight')
+      ) {
+        e.preventDefault();
+      }
       if (!e.repeat) {
         if (e.code === 'Space') this.jumpQueued = true;
         if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') this.dashQueued = true;
@@ -251,10 +277,16 @@ export class InputManager {
     };
 
     const onMouseDown = (e: MouseEvent): void => {
-      if (this.pointerLocked || e.button !== 0) return;
+      if (this.pointerLocked || (e.button !== 0 && e.button !== 2)) return;
       this.draggingLook = true;
       this.lastDragX = e.clientX;
       this.lastDragY = e.clientY;
+    };
+
+    const onContextMenu = (e: Event): void => {
+      if (this.callbacks.isGameplayActive?.() ?? true) {
+        e.preventDefault();
+      }
     };
 
     const onMouseUp = (): void => {
@@ -299,6 +331,7 @@ export class InputManager {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     this.canvas.addEventListener('mousedown', onMouseDown);
+    this.canvas.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('blur', onBlur);
@@ -308,6 +341,7 @@ export class InputManager {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       this.canvas.removeEventListener('mousedown', onMouseDown);
+      this.canvas.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('blur', onBlur);

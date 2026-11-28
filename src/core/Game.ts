@@ -182,6 +182,7 @@ export class Game {
           }
         },
         onFirstGesture: () => this.audioEngine.unlock(),
+        isGameplayActive: () => this.flow.state === 'playing' || this.flow.state === 'photo',
       },
       touchRoot,
     );
@@ -246,7 +247,9 @@ export class Game {
   /** Starts or restarts a specific level or Daily Tower. */
   public async startLevel(level: LevelDefinition, isRestart = false): Promise<void> {
     this.audioEngine.unlock();
-    if (this.readyPromise) await this.readyPromise;
+    if (this.readyPromise && (!this.world || !this.player)) {
+      await this.readyPromise;
+    }
     this.loadLevelIntoWorld(level);
     this.progress.startRun(level.id);
     const stats = this.progress.getLevelStats(level.id);

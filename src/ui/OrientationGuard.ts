@@ -16,10 +16,13 @@ type LockableOrientation = ScreenOrientation & {
 export function isMobileTouchDevice(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
   const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const fine = window.matchMedia?.('(pointer: fine)').matches ?? false;
   const hasTouch = navigator.maxTouchPoints > 0;
   const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent);
   return (
-    coarse || mobileUa || (hasTouch && Math.min(window.innerWidth, window.innerHeight) <= 1024)
+    coarse ||
+    mobileUa ||
+    (!fine && hasTouch && Math.min(window.innerWidth, window.innerHeight) <= 1024)
   );
 }
 

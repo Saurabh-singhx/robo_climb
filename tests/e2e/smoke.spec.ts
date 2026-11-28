@@ -38,7 +38,34 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     // Start Level 1
     await page.locator('[data-testid="btn-play"]').click();
     await expect(page.locator('#hud-height')).toBeVisible({ timeout: 15_000 });
-    await page.waitForTimeout(500);
+
+    // Jump (Space) while rotating screen via pointer-lock / mouse drag & Q/E keys without errors
+    await page.evaluate(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
+      const canvas = document.getElementById('game-canvas')!;
+      if (!document.pointerLockElement) {
+        canvas.dispatchEvent(
+          new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 640, clientY: 360 }),
+        );
+      }
+      window.dispatchEvent(
+        new MouseEvent('mousemove', {
+          bubbles: true,
+          clientX: 740,
+          clientY: 330,
+          movementX: 80,
+          movementY: -20,
+        }),
+      );
+      if (!document.pointerLockElement) {
+        window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, button: 0 }));
+      }
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }));
+      await new Promise((r) => setTimeout(r, 120));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', bubbles: true }));
+    });
+    await expect(page.locator('#hud-height')).toBeVisible();
 
     // Pause and verify level name preserved across settings sub-menu
     await page.keyboard.press('Escape');
@@ -152,6 +179,28 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
       expect(s.width).toBeGreaterThanOrEqual(44);
       expect(s.height).toBeGreaterThanOrEqual(44);
     }
+
+    // Hold Jump button and drag across screen to rotate camera simultaneously
+    const jumpBox = await page.locator('[data-testid="touch-btn-jump"]').boundingBox();
+    expect(jumpBox).not.toBeNull();
+    const jx = jumpBox!.x + jumpBox!.width / 2;
+    const jy = jumpBox!.y + jumpBox!.height / 2;
+    await page.mouse.move(jx, jy);
+    await page.mouse.down();
+    await expect(page.locator('[data-testid="touch-btn-jump"]')).toHaveAttribute(
+      'data-held',
+      'true',
+    );
+    await page.mouse.move(jx - 90, jy - 30, { steps: 6 });
+    await expect(page.locator('[data-testid="touch-btn-jump"]')).toHaveAttribute(
+      'data-held',
+      'true',
+    );
+    await page.mouse.up();
+    await expect(page.locator('[data-testid="touch-btn-jump"]')).not.toHaveAttribute(
+      'data-held',
+      'true',
+    );
 
     // Pause via touch Pause button
     await page.locator('[data-testid="touch-pause"]').click();
