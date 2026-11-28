@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Robo Climb (NEON ASCENT) Desktop, Mobile & SEO Verification', () => {
+test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
   test('desktop: renders SEO metadata, title, settings, level select, gameplay, pause, and zero errors', async ({
     page,
   }) => {
@@ -13,7 +13,7 @@ test.describe('Robo Climb (NEON ASCENT) Desktop, Mobile & SEO Verification', () 
     });
 
     await page.goto('/');
-    await expect(page.locator('.title-logo')).toHaveText('NEON ASCENT');
+    await expect(page.locator('.title-logo')).toHaveText('ROBO CLIMB');
     await expect(page.locator('#game-canvas')).toBeVisible();
 
     // SEO metadata & semantic structure check

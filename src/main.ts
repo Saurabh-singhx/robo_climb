@@ -17,7 +17,7 @@ try {
   panel.className = 'menu-panel';
   const title = document.createElement('div');
   title.className = 'title-logo';
-  title.textContent = 'NEON ASCENT';
+  title.textContent = 'ROBO CLIMB';
   const sub = document.createElement('div');
   sub.className = 'title-sub';
   sub.textContent = 'WebGL Graphics Required';

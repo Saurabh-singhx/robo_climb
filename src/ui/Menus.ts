@@ -91,7 +91,7 @@ export class Menus {
         <div class="menu-panel">
           <div class="menu-header-bar">
             <div>
-              <div class="title-logo">NEON ASCENT</div>
+              <div class="title-logo">ROBO CLIMB</div>
               <div class="title-sub">Climb the spire · Every fall is real</div>
             </div>
             <button type="button" class="menu-fullscreen-btn" data-act="fullscreen" data-testid="btn-menu-fullscreen" aria-label="Toggle fullscreen landscape">
