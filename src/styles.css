@@ -111,11 +111,10 @@ select:focus-visible {
 }
 
 .hud-card {
-  background: var(--panel-bg);
+  background: rgba(9, 12, 26, 0.92);
   border: 1px solid var(--panel-border);
   border-radius: 8px;
   padding: 10px 14px;
-  backdrop-filter: blur(8px);
   box-shadow: 0 0 18px rgba(0, 240, 255, 0.14);
 }
 
@@ -259,8 +258,7 @@ select:focus-visible {
   justify-content: center;
   padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
     max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  background: radial-gradient(circle at center, rgba(10, 14, 34, 0.72), rgba(4, 5, 14, 0.92));
-  backdrop-filter: blur(6px);
+  background: radial-gradient(circle at center, rgba(10, 14, 34, 0.84), rgba(4, 5, 14, 0.96));
 }
 
 .menu-panel {
@@ -659,8 +657,7 @@ select:focus-visible {
   touch-action: none;
   border-radius: 10px;
   border: 1px solid rgba(0, 240, 255, 0.42);
-  background: rgba(9, 12, 26, 0.84);
-  backdrop-filter: blur(6px);
+  background: rgba(9, 12, 26, 0.92);
   color: #eef6ff;
   font-family: var(--font-mono);
   font-size: 10px;
@@ -988,7 +985,6 @@ select:focus-visible {
   padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
     max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   background: radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.14), rgba(7, 8, 18, 0.98) 65%);
-  backdrop-filter: blur(10px);
 }
 
 .orientation-guard.visible {

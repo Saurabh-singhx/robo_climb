@@ -1,0 +1,21 @@
+# Robo Climb
+
+> Robo Climb (Neon Ascent) is a free 3D neon tower platformer browser game built with Three.js WebGL2, Rapier3D physics, and procedural Web Audio synthwave.
+
+## Play & Discovery
+
+- [Play Robo Climb](https://roboclimb.browsergame.fun/): Launch the 3D climbing game directly in your browser with no download required.
+- [Web App Manifest](https://roboclimb.browsergame.fun/manifest.webmanifest): Progressive web app metadata, icons, and display configuration.
+- [Sitemap](https://roboclimb.browsergame.fun/sitemap.xml): Canonical URL index for crawlers.
+- [Agentic Resource Discovery](https://roboclimb.browsergame.fun/.well-known/ard.json): ARD manifest for agentic resource discovery.
+
+## Game Modes & Features
+
+- **10 Handcrafted Campaign Towers:** Progress from *First Steps* to *The Summit* across moving platforms, crumbling ledges, ice surfaces, bounce pads, wind zones, fake platforms, and rotating laser bars.
+- **Daily Tower:** UTC-seeded daily procedural tower challenge with persistent records.
+- **Ghost Replays & Photo Mode:** Race against your personal-best translucent ghost replay or explore towers freely in Photo Mode (`P`).
+
+## Controls
+
+- **Desktop:** `WASD` / Arrow keys to move, Mouse (Pointer Lock or drag) to orbit camera, `Space` to jump, `Shift` to air dash, `R` to respawn at checkpoint, `Esc` to pause, `F1` debug overlay, `F2` freecam.
+- **Mobile & Controller:** Landscape touch controls (virtual thumbstick + Jump/Dash buttons + touch drag camera) and Gamepad support.

@@ -28,6 +28,15 @@ export class Hud {
   private dashPipEl: HTMLElement | null = null;
   private dashLabelEl: HTMLElement | null = null;
   private promptEl: HTMLElement | null = null;
+  private lastHeightText = '';
+  private lastPctText = '';
+  private lastTimerText = '';
+  private lastFalls = -1;
+  private lastChkText = '';
+  private lastBestText = '';
+  private lastDashReady: boolean | null = null;
+  private lastDashLabel = '';
+  private lastPromptText: string | null = null;
 
   public constructor(root: HTMLElement) {
     this.root = root;
@@ -49,6 +58,15 @@ export class Hud {
     this.visible = visible;
     this.targetHeightM = Math.max(1, targetHeightM);
     this.totalCheckpoints = totalCheckpoints;
+    this.lastHeightText = '';
+    this.lastPctText = '';
+    this.lastTimerText = '';
+    this.lastFalls = -1;
+    this.lastChkText = '';
+    this.lastBestText = '';
+    this.lastDashReady = null;
+    this.lastDashLabel = '';
+    this.lastPromptText = null;
     if (!visible) {
       this.root.innerHTML = '';
       this.heightEl = null;
@@ -101,36 +119,68 @@ export class Hud {
     prompts?: readonly TutorialPrompt[],
   ): void {
     if (!this.visible) return;
-    if (this.heightEl) this.heightEl.textContent = `${heightM.toFixed(1)} m`;
+    const heightText = `${heightM.toFixed(1)} m`;
+    if (this.heightEl && heightText !== this.lastHeightText) {
+      this.lastHeightText = heightText;
+      this.heightEl.textContent = heightText;
+    }
     if (this.progressFillEl) {
       const pct = Math.max(0, Math.min(100, (heightM / this.targetHeightM) * 100));
-      this.progressFillEl.style.width = `${pct.toFixed(1)}%`;
+      const pctText = `${pct.toFixed(1)}%`;
+      if (pctText !== this.lastPctText) {
+        this.lastPctText = pctText;
+        this.progressFillEl.style.width = pctText;
+      }
     }
-    if (this.timerEl) this.timerEl.textContent = formatTime(timeSec);
-    if (this.fallsEl) this.fallsEl.textContent = String(falls);
+    const timerText = formatTime(timeSec);
+    if (this.timerEl && timerText !== this.lastTimerText) {
+      this.lastTimerText = timerText;
+      this.timerEl.textContent = timerText;
+    }
+    if (this.fallsEl && falls !== this.lastFalls) {
+      this.lastFalls = falls;
+      this.fallsEl.textContent = String(falls);
+    }
     if (this.chkEl) {
       const clampedChk = Math.min(this.totalCheckpoints, checkpointOrder);
-      this.chkEl.textContent = `${clampedChk}/${this.totalCheckpoints}`;
+      const chkText = `${clampedChk}/${this.totalCheckpoints}`;
+      if (chkText !== this.lastChkText) {
+        this.lastChkText = chkText;
+        this.chkEl.textContent = chkText;
+      }
     }
-    if (this.bestEl) this.bestEl.textContent = `${bestHeightM.toFixed(1)} m`;
-    if (this.dashPipEl) this.dashPipEl.classList.toggle('empty', !dashReady);
-    if (this.dashLabelEl) {
-      this.dashLabelEl.textContent = this.touchMode
-        ? dashReady
-          ? 'DASH READY'
-          : 'DASH SPENT'
-        : dashReady
-          ? 'AIR DASH [SHIFT]'
-          : 'AIR DASH [LAND]';
+    const bestText = `${bestHeightM.toFixed(1)} m`;
+    if (this.bestEl && bestText !== this.lastBestText) {
+      this.lastBestText = bestText;
+      this.bestEl.textContent = bestText;
+    }
+    if (this.dashPipEl && dashReady !== this.lastDashReady) {
+      this.lastDashReady = dashReady;
+      this.dashPipEl.classList.toggle('empty', !dashReady);
+    }
+    const dashLabel = this.touchMode
+      ? dashReady
+        ? 'DASH READY'
+        : 'DASH SPENT'
+      : dashReady
+        ? 'AIR DASH [SHIFT]'
+        : 'AIR DASH [LAND]';
+    if (this.dashLabelEl && dashLabel !== this.lastDashLabel) {
+      this.lastDashLabel = dashLabel;
+      this.dashLabelEl.textContent = dashLabel;
     }
 
     if (this.promptEl) {
       const active = prompts?.find((p) => heightM >= p.minY && heightM <= p.maxY);
-      if (active) {
-        this.promptEl.style.display = 'block';
-        this.promptEl.textContent = this.touchMode ? toMobilePrompt(active.text) : active.text;
-      } else {
-        this.promptEl.style.display = 'none';
+      const nextPrompt = active ? (this.touchMode ? toMobilePrompt(active.text) : active.text) : null;
+      if (nextPrompt !== this.lastPromptText) {
+        this.lastPromptText = nextPrompt;
+        if (nextPrompt !== null) {
+          this.promptEl.style.display = 'block';
+          this.promptEl.textContent = nextPrompt;
+        } else {
+          this.promptEl.style.display = 'none';
+        }
       }
     }
   }
