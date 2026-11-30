@@ -10,9 +10,11 @@ import {
   trackLevelCompleted,
   trackLevelStarted,
 } from '../systems/Analytics';
+import { BackendSync } from '../systems/BackendSync';
 import { GhostRecorder } from '../systems/GhostRecorder';
 import { ProgressTracker } from '../systems/Progress';
 import { SaveSystem } from '../systems/SaveSystem';
+import { CommunityModal } from '../ui/CommunityModal';
 import { Hud } from '../ui/Hud';
 import { Menus } from '../ui/Menus';
 import {
@@ -49,12 +51,14 @@ export class Game {
   private readonly music: AdaptiveMusic;
 
   private readonly saveSystem = new SaveSystem();
+  private readonly backendSync = new BackendSync();
   private readonly progress: ProgressTracker;
   private readonly ghostRecorder = new GhostRecorder();
 
   private readonly hud: Hud;
   private readonly toasts: ToastManager;
   private readonly menus: Menus;
+  private readonly communityModal: CommunityModal;
   private readonly debugOverlay: DebugOverlay;
   private readonly input: InputManager;
   private readonly orientationGuard: OrientationGuard;
@@ -103,6 +107,7 @@ export class Game {
     this.hud = new Hud(hudRoot);
     this.toasts = new ToastManager(toastRoot);
     this.debugOverlay = new DebugOverlay(debugRoot);
+    this.communityModal = new CommunityModal(menuRoot, this.backendSync, LEVELS);
     this.menus = new Menus(menuRoot, this.bus, LEVELS, {
       onStartLevel: (id) => {
         this.maybeEnterMobileFullscreen();
@@ -125,6 +130,7 @@ export class Game {
       onToggleFullscreen: () => this.toggleFullscreen(),
       onPhotoCapture: () => this.capturePhoto(),
       onPhotoExit: () => this.setFlow('playing'),
+      onOpenCommunity: () => this.communityModal.open(this.activeLevel.id),
     });
 
     this.input = new InputManager(
@@ -190,6 +196,7 @@ export class Game {
   /** Renders Title screen immediately for instant LCP without loading WebGL2/Rapier WASM upfront. */
   public async start(): Promise<void> {
     initAnalytics();
+    void this.backendSync.ensureSession();
     this.bindEventBus();
     this.applySettings(this.progress.getSave().settings);
     this.flow.start(this);
@@ -236,6 +243,7 @@ export class Game {
     this.music.configure(level.music, hashStringToSeed(level.id));
     this.setFlow('playing');
     trackLevelStarted(level, isMobileTouchDevice(), isRestart);
+    void this.backendSync.beginLevelRun(level.id);
     this.toasts.show(`${level.name} — ${level.subtitle}`, 'info', 2800);
   }
 
@@ -568,6 +576,7 @@ export class Game {
     this.bus.on('milestone:reached', (e) => {
       this.sfx.playMilestone();
       trackEvent('milestone_reached', { levelId: this.activeLevel.id, meters: e.meters });
+      this.backendSync.trackMilestone(this.activeLevel.id, e.meters);
       this.toasts.show(`${e.meters}m ALTITUDE REACHED!`, 'milestone', 2600);
     });
     this.bus.on('level:complete', () => {
@@ -579,6 +588,11 @@ export class Game {
         this.progress.runTimeSec,
         this.progress.runFalls,
         isNewBest,
+      );
+      void this.backendSync.finishLevelRun(
+        this.activeLevel.id,
+        this.progress.runTimeSec,
+        this.progress.runFalls,
       );
       const next = LEVELS.find((l) => l.index === this.activeLevel.index + 1);
       this.setFlow('results');
@@ -618,6 +632,7 @@ export class Game {
     this.input.dispose();
     this.hud.dispose();
     this.menus.dispose();
+    this.communityModal.dispose();
     this.toasts.dispose();
     this.debugOverlay.dispose();
   }

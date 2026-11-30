@@ -16,6 +16,7 @@ export interface MenuActions {
   onToggleFullscreen: () => void;
   onPhotoCapture: () => void;
   onPhotoExit: () => void;
+  onOpenCommunity: () => void;
 }
 
 function escapeHtml(text: string): string {
@@ -101,6 +102,7 @@ export class Menus {
           <button type="button" class="menu-btn primary" data-act="play" data-testid="btn-play">${escapeHtml(playLabel)}</button>
           <button type="button" class="menu-btn" data-act="daily" data-testid="btn-daily">DAILY CHALLENGE TOWER</button>
           <button type="button" class="menu-btn" data-act="levels" data-testid="btn-levels">LEVEL SELECT (10 TOWERS)</button>
+          <button type="button" class="menu-btn" data-act="community" data-testid="btn-community">LEADERBOARD &amp; COMMENTS</button>
           <button type="button" class="menu-btn" data-act="settings" data-testid="btn-settings">SETTINGS</button>
           <div class="menu-controls-hint">
             Desktop: WASD + Space + Shift + Mouse · Mobile: Left Stick + Jump/Dash + Touch Drag Look
@@ -111,6 +113,7 @@ export class Menus {
     this.bindButton('play', () => this.actions.onStartLevel(save.lastLevelId || 'level01'));
     this.bindButton('daily', () => this.actions.onStartDaily());
     this.bindButton('levels', () => this.showLevelSelect(save));
+    this.bindButton('community', () => this.actions.onOpenCommunity());
     this.bindButton('settings', () => this.showSettings(save));
   }
 
@@ -138,6 +141,7 @@ export class Menus {
     this.bindButton('resume', () => this.actions.onResume());
     this.bindButton('restart', () => this.actions.onRestart());
     this.bindButton('levels', () => this.showLevelSelect(save));
+    this.bindButton('community', () => this.actions.onOpenCommunity());
     this.bindButton('settings', () => this.showSettings(save));
     this.bindButton('fullscreen', () => {
       this.actions.onToggleFullscreen();
@@ -341,6 +345,7 @@ export class Menus {
           <div class="setting-row"><span>Par Time</span><span>${formatTime(level.parTimeSec)} ${underPar ? '★ UNDER PAR' : ''}</span></div>
           <div class="setting-row"><span>Total Falls</span><span>${falls}</span></div>
           ${nextLevelId ? '<button type="button" class="menu-btn primary" data-act="next">NEXT TOWER</button>' : ''}
+          <button type="button" class="menu-btn" data-act="community">LEADERBOARD &amp; COMMENTS</button>
           <button type="button" class="menu-btn" data-act="restart">CLIMB AGAIN</button>
           <button type="button" class="menu-btn" data-act="title">MAIN MENU</button>
         </div>
@@ -348,6 +353,7 @@ export class Menus {
     if (nextLevelId) {
       this.bindButton('next', () => this.actions.onStartLevel(nextLevelId));
     }
+    this.bindButton('community', () => this.actions.onOpenCommunity());
     this.bindButton('restart', () => this.actions.onRestart());
     this.bindButton('title', () => this.actions.onMainMenu());
   }
