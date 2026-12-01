@@ -92,7 +92,7 @@ export class Menus {
         <div class="menu-panel">
           <div class="menu-header-bar">
             <div>
-              <div class="title-logo">ROBO CLIMB</div>
+              <h1 class="title-logo">ROBO CLIMB</h1>
               <div class="title-sub">Climb the spire · Every fall is real</div>
             </div>
             <button type="button" class="menu-fullscreen-btn" data-act="fullscreen" data-testid="btn-menu-fullscreen" aria-label="Toggle fullscreen landscape">
@@ -106,6 +106,11 @@ export class Menus {
           <button type="button" class="menu-btn" data-act="settings" data-testid="btn-settings">SETTINGS</button>
           <div class="menu-controls-hint">
             Desktop: WASD + Space + Shift + Mouse · Mobile: Left Stick + Jump/Dash + Touch Drag Look
+          </div>
+          <div class="menu-hub-wrap">
+            <a class="menu-hub-link" href="https://browsergame.fun/games/robo-climb/" target="_blank" rel="noopener">
+              Guide, Leaderboards &amp; More Games on browsergame.fun ↗
+            </a>
           </div>
         </div>
       </div>`;

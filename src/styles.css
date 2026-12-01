@@ -337,6 +337,28 @@ select:focus-visible {
   text-align: center;
 }
 
+.menu-hub-wrap {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.menu-hub-link,
+.orientation-hub-link {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--cyan);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.4);
+}
+
+.menu-hub-link:hover,
+.menu-hub-link:focus-visible,
+.orientation-hub-link:hover,
+.orientation-hub-link:focus-visible {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
 .menu-btn {
   display: block;
   width: 100%;

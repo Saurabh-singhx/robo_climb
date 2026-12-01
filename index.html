@@ -183,14 +183,6 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <header class="sr-only">
-      <h1>Robo Climb — 3D Neon Tower Platformer Browser Game</h1>
-      <p>
-        Scale 10 handcrafted 3D neon towers as VOLT in this free browser precision climbing game
-        with air dashes, bounce pads, ghost replays, and daily seeded challenges.
-      </p>
-    </header>
-
     <main id="app">
       <canvas
         id="game-canvas"
@@ -204,48 +196,17 @@
       <div id="debug-root" class="ui-layer"></div>
       <div id="touch-root" class="ui-layer"></div>
 
-      <section class="sr-only" aria-label="Game Features, Tower Levels, and Controls">
-        <h2>Game Features</h2>
-        <ul>
-          <li>
-            <strong>Precision 3D Physics:</strong> Powered by Rapier3D kinematic character control
-            with variable jump height, 100ms coyote time, jump buffering, and directional air dash.
-          </li>
-          <li>
-            <strong>10 Handcrafted Neon Towers:</strong> Progress from First Steps and Neon Alley
-            through Glass Garden, Crumble Row, Slip Stream, Bounce House, Liar's Lane, Spinner
-            Spire, Static Storm, and The Summit.
-          </li>
-          <li>
-            <strong>Daily Challenge Tower:</strong> Climb a deterministic new procedural spire every
-            day at 00:00 UTC.
-          </li>
-          <li>
-            <strong>Ghost Replay &amp; Speedrun Splits:</strong> Race your translucent personal best
-            ghost and beat par times across every level.
-          </li>
-          <li>
-            <strong>Procedural Web Audio:</strong> Height-reactive generative synthwave soundtrack
-            and 16 procedural SFX recipes with zero audio downloads.
-          </li>
-        </ul>
-
-        <h2>Controls</h2>
-        <ul>
-          <li>
-            <strong>Desktop:</strong> WASD or Arrow keys to move, Mouse to orbit camera, Space to
-            jump, Shift to air dash, R to respawn at checkpoint, Esc to pause, P for Photo Mode.
-          </li>
-          <li>
-            <strong>Mobile Landscape:</strong> Left virtual joystick to move, right Jump and Dash
-            buttons, open-screen touch drag to orbit camera, and top-right Reset and Pause controls.
-          </li>
-          <li>
-            <strong>Gamepad:</strong> Left stick to move, Right stick to look, A/Cross to jump,
-            X/Square or RB to dash, Y/Triangle to respawn.
-          </li>
-        </ul>
-      </section>
+      <noscript>
+        <section aria-label="Robo Climb Overview">
+          <h1>Robo Climb — 3D Neon Tower Platformer Browser Game</h1>
+          <p>
+            Scale 10 handcrafted 3D neon towers as VOLT in this free browser precision climbing game
+            with air dashes, bounce pads, ghost replays, and daily seeded challenges. JavaScript and
+            WebGL2 are required to play.
+          </p>
+          <p><a href="https://browsergame.fun/games/robo-climb/">View controls &amp; leaderboards on browsergame.fun</a></p>
+        </section>
+      </noscript>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
