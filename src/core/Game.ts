@@ -172,6 +172,12 @@ export class Game {
     );
 
     this.orientationGuard = new OrientationGuard(uiOverlayHost, {
+      onCancel: () => {
+        this.orientationGuard.setEnabled(false);
+        if (this.flow.state === 'title') this.menus.showTitle(this.progress.getSave());
+        else this.setFlow('title');
+        document.querySelector<HTMLButtonElement>('[data-testid="btn-play"]')?.focus();
+      },
       onPortraitChange: (portrait) => {
         if (portrait && this.flow.state === 'playing') {
           this.setFlow('paused');
@@ -223,6 +229,7 @@ export class Game {
 
   /** Starts or restarts a specific level or Daily Tower. */
   public async startLevel(level: LevelDefinition, isRestart = false): Promise<void> {
+    if (this.orientationGuard.requestPlay(() => { void this.startLevel(level, isRestart); })) return;
     this.audioEngine.unlock();
     const gen = ++this.levelLaunchGen;
     let rt: Runtime3D;
@@ -268,6 +275,7 @@ export class Game {
 
   private setFlow(next: GameFlowState): void {
     this.flow.transition(next, this);
+    this.orientationGuard.setEnabled(next !== 'title' && next !== 'results');
   }
 
   private maybeEnterMobileFullscreen(): void {
@@ -309,6 +317,7 @@ export class Game {
   }
 
   private enterTitle(): void {
+    ++this.levelLaunchGen;
     this.stopLoop();
     this.input.exitPointerLock();
     this.input.clearTransientState();

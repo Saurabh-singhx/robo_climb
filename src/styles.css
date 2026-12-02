@@ -89,6 +89,36 @@ select:focus-visible {
   border: 0;
 }
 
+/* Static landing content is moved into the title panel after bootstrap. */
+.game-landing {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow-y: auto;
+  padding: 32px max(24px, calc((100vw - 640px) / 2));
+  background: var(--bg-dark);
+}
+.game-intro { min-width: 0; }
+.game-intro .title-logo { color: var(--cyan); background: none; font-size: clamp(28px, 3.5vw, 40px); line-height: 1.2; letter-spacing: 0.06em; text-wrap: balance; }
+.game-description { margin: 12px 0 0; color: var(--text); font: 16px/1.6 system-ui, sans-serif; max-width: 65ch; }
+.game-orientation-note { margin-top: 10px; color: var(--muted); font: 13px/1.5 system-ui, sans-serif; }
+.game-controls { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--panel-border); }
+.game-controls h2 { font-size: 16px; color: var(--text); margin-bottom: 8px; }
+.game-controls p { font: 15px/1.7 system-ui, sans-serif; color: var(--muted); }
+.game-intro p, .game-controls p { user-select: text; -webkit-user-select: text; }
+.game-controls a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cyan); font: 14px/1.5 system-ui, sans-serif; text-underline-offset: 4px; }
+.game-controls a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.menu-header-bar:has(.game-intro) { position: relative; display: block; }
+.menu-header-bar .game-intro h1 { padding-right: 52px; }
+.menu-header-bar:has(.game-intro) .menu-fullscreen-btn { position: absolute; top: 0; right: 0; width: 44px; padding: 10px; justify-content: center; }
+.menu-header-bar:has(.game-intro) .menu-fullscreen-btn span { display: none; }
+.orientation-cancel { width: 100%; min-height: 44px; margin-top: 10px; padding: 10px 14px; border: 1px solid var(--panel-border); border-radius: 8px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.orientation-cancel:hover { background: rgba(0, 240, 255, 0.1); }
+@media (max-width: 650px) and (orientation: portrait) {
+  .menu-backdrop[data-screen="title"] { padding: 16px 12px; }
+  [data-screen="title"] .menu-panel { padding: 24px 20px; max-height: calc(100dvh - 32px); }
+}
+
 /* HUD */
 .hud-bar {
   position: absolute;
@@ -998,6 +1028,7 @@ select:focus-visible {
    Mobile Horizontal Orientation & Fullscreen Gate
    ================================================================ */
 .orientation-guard {
+  overflow-y: auto;
   position: absolute;
   inset: 0;
   z-index: 100;
@@ -1015,6 +1046,7 @@ select:focus-visible {
 }
 
 .orientation-card {
+  margin-block: auto;
   width: 100%;
   max-width: 390px;
   background: rgba(10, 13, 28, 0.95);

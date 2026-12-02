@@ -1,4 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+// UI/gameplay checks must not create sessions or scores on the production backend.
+async function stubCommunityApi(page: Page): Promise<void> {
+  await page.route('https://api.browsergame.fun/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ player: { id: 'test-player', handle: 'Test climber' }, sessionId: 'test-run', items: [], nextCursor: null }),
+  }));
+}
+
 
 test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
   test('desktop: renders SEO metadata, title, settings, level select, gameplay, pause, and zero errors', async ({
@@ -12,6 +22,7 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
       errors.push(err.message);
     });
 
+    await stubCommunityApi(page);
     await page.goto('/');
     await expect(page.locator('.title-logo')).toHaveText('ROBO CLIMB');
     await expect(page.locator('#game-canvas')).toBeVisible();
@@ -80,7 +91,7 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     expect(errors).toEqual([]);
   });
 
-  test('mobile portrait shows orientation guard and landscape activates joystick + Jump/Dash with zero overlaps', async ({
+  test('mobile browses in portrait, gates play until landscape, and activates touch controls', async ({
     browser,
   }) => {
     const errors: string[] = [];
@@ -97,17 +108,27 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
       errors.push(err.message);
     });
 
+    await stubCommunityApi(page);
     await page.goto('/');
+    await expect(page.locator('.orientation-guard')).toBeHidden();
+    await expect(page.locator('#game-intro')).toBeVisible();
+    await expect(page.locator('#game-controls')).toBeVisible();
+    await page.locator('[data-testid="btn-settings"]').click();
+    await expect(page.locator('#s-touch-mode')).toBeVisible();
+    await page.locator('[data-act="back"]').click();
+    await page.locator('[data-testid="btn-play"]').click();
+    await expect(page.locator('.orientation-guard')).toHaveClass(/visible/);
+    await page.locator('[data-testid="btn-cancel-landscape"]').click();
+    await expect(page.locator('.orientation-guard')).toBeHidden();
+    await expect(page.locator('h1')).toHaveCount(1);
+    await page.locator('[data-testid="btn-play"]').click();
     await expect(page.locator('.orientation-guard')).toHaveClass(/visible/);
     await expect(page.locator('[data-testid="btn-enter-landscape"]')).toBeVisible();
 
     // Rotate to mobile landscape
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(page.locator('.orientation-guard')).not.toHaveClass(/visible/);
-    await expect(page.locator('[data-testid="btn-play"]')).toBeVisible();
-
-    // Start climb and verify left joystick + right Jump & Dash + top utility buttons
-    await page.locator('[data-testid="btn-play"]').click();
+    // The selected level starts after rotation; no second tap is required.
     await expect(page.locator('#hud-height')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('[data-testid="touch-joystick"]')).toBeVisible();
     await expect(page.locator('[data-testid="touch-btn-jump"]')).toBeVisible();
@@ -221,6 +242,12 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
 
+    await page.locator('[data-act="back"]').click();
+    await page.locator('[data-act="title"]').click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('.orientation-guard')).toBeHidden();
+    await expect(page.locator('#game-intro')).toBeVisible();
+    await expect(page.locator('h1')).toHaveCount(1);
     await context.close();
     expect(errors).toEqual([]);
   });

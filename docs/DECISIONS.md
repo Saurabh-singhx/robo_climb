@@ -33,3 +33,10 @@ Every non-obvious technical and design choice made during development is recorde
 ## 8. Pinned Current Stable Dependencies
 - **Decision**: Pinned exact versions (`three@0.187.0`, `@dimforge/rapier3d-compat@0.21.0`, `vite@8.3.8`, `typescript@6.0.2`, `vitest@5.1.1`, `@playwright/test@1.65.1`, `eslint@10.15.0`, `prettier@3.10.1`) in `package.json`.
 - **Why**: Ensures reproducible builds and eliminates surprise breaking changes across environments.
+
+
+## Portrait browsing and visible HTML — December 2, 2026
+- Keep the existing title menu usable in portrait. Require landscape only after a play action; remember the chosen mode/level, start it after rotation, and provide a Back to menu action that cancels the pending launch.
+- Render the game title, summary, controls, and guide link in `index.html`, then move the same DOM elements into the interactive menu. Content remains visible without JavaScript and the menu retains a single H1 when revisited.
+- Preserve gameplay orientation protection: rotating during play pauses the game. Returning to the title menu disables the guard.
+- Verify portrait, landscape, desktop, narrow 320px layouts, and JavaScript-disabled content in Chromium. Google indexing and physical-device fullscreen behavior are not guaranteed by these checks.

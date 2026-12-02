@@ -35,6 +35,8 @@ const FULLSCREEN_ICON_SVG =
  * Renders Title, Pause, Settings, Level Select, Results, and Photo Mode UI screens.
  */
 export class Menus {
+  private readonly intro = document.getElementById('game-intro');
+  private readonly controls = document.getElementById('game-controls');
   private readonly root: HTMLElement;
   private readonly bus: EventBus;
   private readonly actions: MenuActions;
@@ -91,10 +93,7 @@ export class Menus {
       <div class="menu-backdrop" data-screen="title">
         <div class="menu-panel">
           <div class="menu-header-bar">
-            <div>
-              <h1 class="title-logo">ROBO CLIMB</h1>
-              <div class="title-sub">Climb the spire · Every fall is real</div>
-            </div>
+            <div class="menu-intro-slot"></div>
             <button type="button" class="menu-fullscreen-btn" data-act="fullscreen" data-testid="btn-menu-fullscreen" aria-label="Toggle fullscreen landscape">
               ${FULLSCREEN_ICON_SVG}<span>${fsLabel}</span>
             </button>
@@ -104,16 +103,12 @@ export class Menus {
           <button type="button" class="menu-btn" data-act="levels" data-testid="btn-levels">LEVEL SELECT (10 TOWERS)</button>
           <button type="button" class="menu-btn" data-act="community" data-testid="btn-community">LEADERBOARD &amp; COMMENTS</button>
           <button type="button" class="menu-btn" data-act="settings" data-testid="btn-settings">SETTINGS</button>
-          <div class="menu-controls-hint">
-            Desktop: WASD + Space + Shift + Mouse · Mobile: Left Stick + Jump/Dash + Touch Drag Look
-          </div>
-          <div class="menu-hub-wrap">
-            <a class="menu-hub-link" href="https://browsergame.fun/games/robo-climb/" target="_blank" rel="noopener">
-              Guide, Leaderboards &amp; More Games on browsergame.fun ↗
-            </a>
-          </div>
         </div>
       </div>`;
+    const introSlot = this.root.querySelector('.menu-intro-slot');
+    if (this.intro) introSlot?.replaceWith(this.intro);
+    if (this.controls) this.root.querySelector('.menu-panel')?.appendChild(this.controls);
+    document.getElementById('game-landing')?.remove();
     this.bindButton('fullscreen', () => this.actions.onToggleFullscreen());
     this.bindButton('play', () => this.actions.onStartLevel(save.lastLevelId || 'level01'));
     this.bindButton('daily', () => this.actions.onStartDaily());
