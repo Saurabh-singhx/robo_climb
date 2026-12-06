@@ -17,6 +17,8 @@ export interface MenuActions {
   onPhotoCapture: () => void;
   onPhotoExit: () => void;
   onOpenCommunity: () => void;
+  onBackToSite?: () => void;
+  onScreenChange?: () => void;
 }
 
 function escapeHtml(text: string): string {
@@ -66,8 +68,13 @@ export class Menus {
 
   /** Clears all menu overlays during active gameplay. */
   public hide(): void {
-    this.currentScreen = 'none';
+    this.setCurrentScreen('none');
     this.root.innerHTML = '';
+  }
+
+  private setCurrentScreen(screen: 'none' | 'title' | 'pause' | 'levels' | 'settings' | 'results' | 'photo'): void {
+    this.currentScreen = screen;
+    this.actions.onScreenChange?.();
   }
 
   /** Refreshes fullscreen label when fullscreen state changes while a menu is open. */
@@ -84,7 +91,7 @@ export class Menus {
   public showTitle(save: SaveData): void {
     this.latestSave = save;
     this.returnTo = 'title';
-    this.currentScreen = 'title';
+    this.setCurrentScreen('title');
     const fsLabel = isFullscreenActive() ? 'Exit Full' : 'Fullscreen';
     const lastLvl = this.levels.find((l) => l.id === save.lastLevelId) ?? this.levels[0];
     const playLabel = lastLvl ? `PLAY · ${lastLvl.name.toUpperCase()}` : 'PLAY TOWER';
@@ -94,9 +101,12 @@ export class Menus {
         <div class="menu-panel">
           <div class="menu-header-bar">
             <div class="menu-intro-slot"></div>
-            <button type="button" class="menu-fullscreen-btn" data-act="fullscreen" data-testid="btn-menu-fullscreen" aria-label="Toggle fullscreen landscape">
-              ${FULLSCREEN_ICON_SVG}<span>${fsLabel}</span>
-            </button>
+            <div class="menu-header-actions">
+              <button type="button" class="menu-fullscreen-btn back-site-btn" data-act="back-site" data-testid="btn-back-site" aria-label="Back to game page">&larr; Game Page</button>
+              <button type="button" class="menu-fullscreen-btn" data-act="fullscreen" data-testid="btn-menu-fullscreen" aria-label="Toggle fullscreen landscape">
+                ${FULLSCREEN_ICON_SVG}<span>${fsLabel}</span>
+              </button>
+            </div>
           </div>
           <button type="button" class="menu-btn primary" data-act="play" data-testid="btn-play">${escapeHtml(playLabel)}</button>
           <button type="button" class="menu-btn" data-act="daily" data-testid="btn-daily">DAILY CHALLENGE TOWER</button>
@@ -109,6 +119,7 @@ export class Menus {
     if (this.intro) introSlot?.replaceWith(this.intro);
     if (this.controls) this.root.querySelector('.menu-panel')?.appendChild(this.controls);
     document.getElementById('game-landing')?.remove();
+    this.bindButton('back-site', () => this.actions.onBackToSite?.());
     this.bindButton('fullscreen', () => this.actions.onToggleFullscreen());
     this.bindButton('play', () => this.actions.onStartLevel(save.lastLevelId || 'level01'));
     this.bindButton('daily', () => this.actions.onStartDaily());
@@ -122,7 +133,7 @@ export class Menus {
     this.latestSave = save;
     if (levelName) this.activeLevelName = levelName;
     this.returnTo = 'pause';
-    this.currentScreen = 'pause';
+    this.setCurrentScreen('pause');
     const fsLabel = isFullscreenActive() ? 'EXIT FULLSCREEN' : 'TOGGLE FULLSCREEN';
 
     this.root.innerHTML = `
@@ -164,7 +175,7 @@ export class Menus {
   /** Renders the 10-level selector grid with persisted best times, heights, and badges. */
   public showLevelSelect(save: SaveData): void {
     this.latestSave = save;
-    this.currentScreen = 'levels';
+    this.setCurrentScreen('levels');
     const clearedCount = this.levels.filter(
       (l) => (save.levels[l.id]?.completions ?? 0) > 0,
     ).length;
@@ -221,7 +232,7 @@ export class Menus {
   /** Renders the interactive Settings screen persisted via SaveSystem. */
   public showSettings(save: SaveData): void {
     this.latestSave = save;
-    this.currentScreen = 'settings';
+    this.setCurrentScreen('settings');
     const s = { ...save.settings };
     this.root.innerHTML = `
       <div class="menu-backdrop" data-screen="settings">
@@ -334,7 +345,7 @@ export class Menus {
     isNewBest: boolean,
     nextLevelId: string | null,
   ): void {
-    this.currentScreen = 'results';
+    this.setCurrentScreen('results');
     const underPar = timeSec <= level.parTimeSec;
     this.root.innerHTML = `
       <div class="menu-backdrop" data-screen="results">
@@ -360,7 +371,7 @@ export class Menus {
 
   /** Renders a minimal bottom banner in Photo Mode. */
   public showPhotoBanner(): void {
-    this.currentScreen = 'photo';
+    this.setCurrentScreen('photo');
     this.root.innerHTML = `
       <div class="photo-banner">
         <span>PHOTO MODE · Frame view & capture</span>

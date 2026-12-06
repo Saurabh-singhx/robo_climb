@@ -24,8 +24,8 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
 
     await stubCommunityApi(page);
     await page.goto('/');
-    await expect(page.locator('.title-logo')).toHaveText('ROBO CLIMB');
-    await expect(page.locator('#game-canvas')).toBeVisible();
+    await expect(page.locator('#site-showcase')).toBeVisible();
+    await expect(page.locator('#site-showcase video')).toBeVisible();
 
     // SEO metadata & semantic structure check
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -34,7 +34,13 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     );
     await expect(page.locator('h1')).toHaveCount(1);
     const jsonLdCount = await page.locator('script[type="application/ld+json"]').count();
-    expect(jsonLdCount).toBe(3);
+    expect(jsonLdCount).toBe(4);
+
+    // Click Play CTA on the hero page to open the in-game menu
+    await page.locator('[data-testid="btn-open-game"]').click();
+    await expect(page.locator('.title-logo')).toHaveText('ROBO CLIMB');
+    await expect(page.locator('#game-canvas')).toBeVisible();
+    await expect(page.locator('h1')).toHaveCount(1);
 
     // Open Settings and verify Touch Controls section exists
     await page.locator('[data-testid="btn-settings"]').click();
@@ -111,6 +117,9 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     await stubCommunityApi(page);
     await page.goto('/');
     await expect(page.locator('.orientation-guard')).toBeHidden();
+    await expect(page.locator('#site-showcase')).toBeVisible();
+    await expect(page.locator('h1')).toHaveCount(1);
+    await page.locator('[data-testid="btn-open-game"]').click();
     await expect(page.locator('#game-intro')).toBeVisible();
     await expect(page.locator('#game-controls')).toBeVisible();
     await page.locator('[data-testid="btn-settings"]').click();
@@ -125,7 +134,10 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     await expect(page.locator('.orientation-guard')).toHaveClass(/visible/);
     await expect(page.locator('[data-testid="btn-enter-landscape"]')).toBeVisible();
 
-    // Rotate to mobile landscape
+    // Rotate to mobile landscape (exit fullscreen if Chromium headless entered it on Play)
+    await page.evaluate(async () => {
+      if (document.fullscreenElement) await document.exitFullscreen();
+    });
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(page.locator('.orientation-guard')).not.toHaveClass(/visible/);
     // The selected level starts after rotation; no second tap is required.

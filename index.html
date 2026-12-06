@@ -64,6 +64,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="ard" href="/.well-known/ard.json" />
+    <link rel="preload" as="image" href="/media/climb-trailer-poster.webp" fetchpriority="high" />
     <meta name="theme-color" content="#070812" />
     <meta name="color-scheme" content="dark" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -71,11 +72,11 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Robo Climb" />
 
-    <!-- Structured Data (Schema.org JSON-LD): VideoGame / WebApplication -->
+    <!-- Structured Data (Schema.org JSON-LD): VideoGame & WebApplication -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "VideoGame",
+        "@type": ["VideoGame", "WebApplication"],
         "name": "Robo Climb",
         "alternateName": "Neon Ascent",
         "url": "https://roboclimb.browsergame.fun/",
@@ -127,23 +128,7 @@
             "name": "Is Robo Climb free to play in the browser?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Robo Climb is 100% free to play instantly in your desktop or mobile browser with zero downloads, accounts, or external assets required."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How do I control VOLT on desktop, mobile, and controller?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "On desktop, use WASD or Arrow keys to move, Mouse (Pointer Lock or drag) to orbit the camera, Space to jump (hold for higher arc), Shift to air dash, and R to respawn at your last checkpoint. On mobile, rotate to landscape and use the left thumbstick, right Jump and Dash buttons, and touch drag to rotate the camera. Gamepads are also supported out of the box."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How many levels and modes does Robo Climb include?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Robo Climb includes 10 handcrafted campaign towers introducing moving glass terraces, crumbling tiles, ice decks, crosswind zones, bounce pads, holographic fake platforms, and rotating laser bars, plus a daily UTC-seeded Challenge Tower and Photo Mode."
+              "text": "Yes — Robo Climb runs free at 60 FPS in desktop and mobile browsers with zero downloads, zero external texture/audio fetches, and no sign-up required."
             }
           },
           {
@@ -151,10 +136,32 @@
             "name": "Does Robo Climb save my best times and ghost replays?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Your personal best height, completion times, par-time clears, settings, and translucent ghost replay runs are automatically saved locally per level."
+              "text": "Yes. Personal-best heights, clear times, par badges, and translucent ghost replays are saved per tower locally, and top clears sync to global leaderboards."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the Daily Challenge Tower work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every day at 00:00 UTC a deterministic seed generates a fresh procedural tower shared by all players worldwide."
             }
           }
         ]
+      }
+    </script>
+
+    <!-- Structured Data (Schema.org JSON-LD): VideoObject -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": "Robo Climb — 3D Neon Tower Platformer Gameplay",
+        "description": "Watch VOLT scale 3D neon towers with variable jumps, air dashes, bounce spring pads, and moving glass terraces in Robo Climb.",
+        "thumbnailUrl": "https://roboclimb.browsergame.fun/media/climb-trailer-poster.webp",
+        "uploadDate": "2026-12-06T00:00:00Z",
+        "duration": "PT9S",
+        "contentUrl": "https://roboclimb.browsergame.fun/media/climb-trailer.mp4"
       }
     </script>
 
@@ -182,19 +189,201 @@
 
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
-  <body>
-    <main id="app">
+  <body data-view="site">
+    <!-- Standalone Game Website (shown in data-view="site", hidden in data-view="game" & ?embed=1) -->
+    <div id="site-root" class="site-root">
+      <header class="site-topbar">
+        <div class="site-topbar__inner">
+          <a href="#top" class="site-brand">ROBO <span>CLIMB</span></a>
+          <nav class="site-nav" aria-label="Page sections">
+            <a href="#physics">Physics</a>
+            <a href="#gallery">Screenshots</a>
+            <a href="#towers">10 Towers</a>
+            <a href="#controls-faq">Controls &amp; FAQ</a>
+            <a href="https://browsergame.fun/games/robo-climb/" target="_blank" rel="noopener">Leaderboards ↗</a>
+          </nav>
+          <button type="button" class="menu-btn primary site-topbar__cta" data-open-game>PLAY GAME</button>
+        </div>
+      </header>
+
+      <main id="site-showcase" class="site-showcase" aria-label="Robo Climb Hero, Gameplay Video, 10 Towers, and Guide">
+        <section id="top" class="hero-band" aria-label="Robo Climb Introduction">
+          <div class="site-container hero-grid">
+            <div class="hero-copy">
+              <span class="section-kicker">3D PRECISION TOWER PLATFORMER</span>
+              <h1 class="hero-title">ROBO <span>CLIMB</span></h1>
+              <p class="hero-pitch">
+                Climb 10 neon towers as VOLT in this free 60 Hz 3D precision platformer. Chain coyote jumps and air dashes, race your personal ghost replay, and conquer a fresh Daily UTC tower.
+              </p>
+              <ul class="hero-meta-pills" aria-label="Game highlights">
+                <li>10 Handcrafted Towers</li>
+                <li>Daily 00:00 UTC Spire</li>
+                <li>Ghost Replays</li>
+                <li>Desktop &amp; Mobile Touch</li>
+              </ul>
+              <div class="hero-actions">
+                <button type="button" id="btn-open-game" class="menu-btn primary hero-play-btn" data-testid="btn-open-game" data-open-game>
+                  ▶ PLAY ROBO CLIMB
+                </button>
+                <a class="menu-btn hero-guide-btn" href="#towers">
+                  10 TOWERS GUIDE ↓
+                </a>
+              </div>
+              <p class="hero-subnote">
+                Clicking Play launches the full interactive in-game menu, Daily Challenge Tower, Level Select, Ghost Replays, Photo Mode, and Settings.
+              </p>
+            </div>
+
+            <div class="neon-panel hero-media-card">
+              <video
+                class="showcase-video"
+                controls
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster="/media/climb-trailer-poster.webp"
+                width="960"
+                height="540"
+              >
+                <source src="/media/climb-trailer.mp4" type="video/mp4" />
+                <source src="/media/climb-trailer.webm" type="video/webm" />
+              </video>
+              <div class="hero-media-caption">
+                <span>ASCENT REEL · 60 HZ RAPIER3D</span>
+                <strong>Bounce Pads · Moving Glass Terraces · Air-Dash Chains</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="site-container">
+          <section id="physics" class="showcase-section" aria-labelledby="climb-physics-heading">
+            <span class="section-kicker magenta">MOVEMENT &amp; HAZARDS</span>
+            <h2 id="climb-physics-heading" class="section-title">EVERY FALL IS REAL. EVERY PIXEL IS TUNED.</h2>
+            <p class="section-lead">
+              Built with Three.js WebGL2, Rapier3D kinematic character physics, and 100% procedural Web Audio synthwave that layers rhythm and melody as your altitude climbs — zero external 3D models or audio files downloaded.
+            </p>
+          <div class="cards-grid">
+            <article class="neon-panel">
+              <h3>Coyote Time &amp; Jump Buffer</h3>
+              <p>Variable jump arc lets you tap for short hops or hold Space for max elevation, backed by <strong>100 ms coyote time</strong> off ledges and <strong>120 ms jump buffering</strong> on landings.</p>
+            </article>
+            <article class="neon-panel">
+              <h3>Kinetic Momentum &amp; Air Dash</h3>
+              <p>Ride oscillating glass platforms and inherit their horizontal/vertical velocity into your leap, then chain <strong>Shift air dashes</strong> through floating cyan <strong>Dash Orbs</strong> to reset cooldown mid-flight.</p>
+            </article>
+            <article class="neon-panel">
+              <h3>Punishing Tower Hazards</h3>
+              <p>Navigate timed <strong>Crumble Tiles</strong>, low-friction <strong>Ice Decks</strong>, <strong>19.5–20.5 impulse Bounce Pads</strong>, flickering holographic <strong>Fake Platforms</strong>, lateral <strong>Crosswinds</strong>, and rotating laser bars.</p>
+            </article>
+            <article class="neon-panel">
+              <h3>Daily UTC Spire &amp; Ghost Replays</h3>
+              <p>Race against your translucent personal-best ghost across all 10 campaign towers or climb a deterministic procedural <strong>Daily Challenge Tower</strong> seeded at 00:00 UTC.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="gallery" class="showcase-section" aria-labelledby="climb-gallery-heading">
+          <span class="section-kicker">IN-GAME GALLERY</span>
+          <h2 id="climb-gallery-heading" class="section-title">FROM FIRST STEPS TO THE SUMMIT</h2>
+          <div class="gallery-grid">
+            <figure class="neon-panel gallery-card">
+              <img src="/media/climb-first-steps.webp" alt="VOLT leaping between neon metal and glass ledges in Level 01 First Steps" width="1280" height="720" loading="lazy" />
+              <figcaption><strong>Level 01: First Steps</strong><span>Learn variable jump height, coyote time, and air dash fundamentals</span></figcaption>
+            </figure>
+            <figure class="neon-panel gallery-card">
+              <img src="/media/climb-glass-garden.webp" alt="VOLT traversing kinetic moving glass terraces in Level 03 Glass Garden" width="1280" height="720" loading="lazy" />
+              <figcaption><strong>Level 03: Glass Garden</strong><span>Oscillating glass terraces with live kinetic momentum transfer</span></figcaption>
+            </figure>
+            <figure class="neon-panel gallery-card">
+              <img src="/media/climb-bounce-house.webp" alt="VOLT approaching a neon green spring bounce pad in Level 06 Bounce House" width="1280" height="720" loading="lazy" />
+              <figcaption><strong>Level 06: Bounce House</strong><span>High-altitude vertical chains launched from spring pads</span></figcaption>
+            </figure>
+            <figure class="neon-panel gallery-card">
+              <img src="/media/climb-summit.webp" alt="VOLT scaling the final multi-hazard spire in Level 10 The Summit" width="1280" height="720" loading="lazy" />
+              <figcaption><strong>Level 10: The Summit</strong><span>All hazards combined in the final ascent — including fake checkpoint traps</span></figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="towers" class="showcase-section" aria-labelledby="climb-towers-heading">
+          <span class="section-kicker amber">10 HANDCRAFTED TOWERS</span>
+          <h2 id="climb-towers-heading" class="section-title">CAMPAIGN PROGRESSION &amp; PAR TIMES</h2>
+          <div class="towers-grid">
+            <article class="neon-panel tower-card"><h3>01 · First Steps</h3><p>Learn jump height, coyote time, and air dash</p><span class="par-tag">Par 0:55</span></article>
+            <article class="neon-panel tower-card"><h3>02 · Neon Alley</h3><p>Narrow ledges and committed long jumps</p><span class="par-tag">Par 1:10</span></article>
+            <article class="neon-panel tower-card"><h3>03 · Glass Garden</h3><p>Ride momentum across shifting glass terraces</p><span class="par-tag">Par 1:25</span></article>
+            <article class="neon-panel tower-card"><h3>04 · Crumble Row</h3><p>Never hesitate on unstable neon tiles</p><span class="par-tag">Par 1:30</span></article>
+            <article class="neon-panel tower-card"><h3>05 · Slip Stream</h3><p>Low-friction ice decks under crosswind gusts</p><span class="par-tag">Par 1:45</span></article>
+            <article class="neon-panel tower-card"><h3>06 · Bounce House</h3><p>Vertical rocket ascents via neon spring pads</p><span class="par-tag">Par 1:35</span></article>
+            <article class="neon-panel tower-card"><h3>07 · Liar's Lane</h3><p>Watch for the flicker — trust nothing twice</p><span class="par-tag">Par 1:55</span></article>
+            <article class="neon-panel tower-card"><h3>08 · Spinner Spire</h3><p>Thread rotating laser bars and dash-orb chains</p><span class="par-tag">Par 2:10</span></article>
+            <article class="neon-panel tower-card"><h3>09 · Static Storm</h3><p>One checkpoint. Every hazard. Zero mercy.</p><span class="par-tag">Par 2:45</span></article>
+            <article class="neon-panel tower-card"><h3>10 · The Summit</h3><p>Everything combined — conquer the neon spire</p><span class="par-tag">Par 4:00</span></article>
+          </div>
+        </section>
+
+        <section id="controls-faq" class="showcase-section" aria-labelledby="climb-ctrl-heading">
+          <div class="two-col">
+            <div class="neon-panel">
+              <h2 id="climb-ctrl-heading" class="panel-heading">CONTROLS, PHOTO MODE &amp; GAMEPAD</h2>
+              <dl class="ctrl-dl">
+                <div><dt>WASD / Arrow Keys + Mouse</dt><dd>Move VOLT &amp; 360° orbit camera (Pointer Lock or drag)</dd></div>
+                <div><dt>Space (Hold) / Left Shift</dt><dd>Variable-height jump / Horizontal air dash</dd></div>
+                <div><dt>R / Esc</dt><dd>Instant checkpoint respawn / Pause &amp; settings</dd></div>
+                <div><dt>P (C to Capture) / F1 / F2</dt><dd>Photo Mode PNG export / Telemetry HUD / FreeCam noclip</dd></div>
+                <div><dt>Gamepad &amp; Mobile Landscape</dt><dd>Dual-stick controller + A Jump / X or RB Dash / Y Respawn, or touch thumbstick &amp; Jump/Dash</dd></div>
+              </dl>
+            </div>
+            <div class="neon-panel">
+              <h2 class="panel-heading">FREQUENTLY ASKED QUESTIONS</h2>
+              <div class="faq-stack">
+                <details open>
+                  <summary>Is Robo Climb free to play in the browser?</summary>
+                  <p>Yes — Robo Climb runs free at 60 FPS in desktop and mobile browsers with zero downloads, zero external texture/audio fetches, and no sign-up required.</p>
+                </details>
+                <details>
+                  <summary>Does Robo Climb save my best times and ghost replays?</summary>
+                  <p>Yes. Personal-best heights, clear times, par badges, and translucent ghost replays are saved per tower locally, and top clears sync to global leaderboards.</p>
+                </details>
+                <details>
+                  <summary>How does the Daily Challenge Tower work?</summary>
+                  <p>Every day at 00:00 UTC a deterministic seed generates a fresh procedural tower shared by all players worldwide.</p>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+          <footer class="site-footer">
+            <p><strong>Robo Climb</strong> · Part of <a href="https://browsergame.fun/games/robo-climb/" target="_blank" rel="noopener">browsergame.fun</a></p>
+            <nav aria-label="More games on browsergame.fun">
+              <a href="https://browsergame.fun/" target="_blank" rel="noopener">Arcade Lobby</a>
+              <a href="https://stickmanduel.browsergame.fun/" target="_blank" rel="noopener">Stickman Duel</a>
+              <a href="https://voidparry.browsergame.fun/" target="_blank" rel="noopener">Void Parry</a>
+            </nav>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <!-- Interactive Game Runtime (hidden in data-view="site", shown in data-view="game" & ?embed=1) -->
+    <div id="app">
       <div id="game-landing" class="game-landing">
         <header id="game-intro" class="game-intro">
-          <h1 class="title-logo">ROBO CLIMB</h1>
+          <div class="title-logo">ROBO CLIMB</div>
           <p class="game-description">Climb 10 neon towers as VOLT in this free 3D precision platformer. Chain jumps and air dashes, race your ghost, and try a new daily tower.</p>
           <p class="game-orientation-note">Browse in portrait. Turn sideways when you’re ready to play.</p>
-          <noscript><p class="game-description">JavaScript is required to play. You can still read the controls below.</p></noscript>
+          <noscript><p class="game-description">JavaScript and WebGL2 are required to play. You can still read the tower guide above.</p></noscript>
         </header>
         <section id="game-controls" class="game-controls" aria-labelledby="game-controls-title">
           <h2 id="game-controls-title">How to play</h2>
           <p><strong>Desktop:</strong> WASD to move, Space to jump, Shift to dash, and mouse to look. <strong>Mobile:</strong> play in landscape with the movement stick, Jump and Dash buttons, and touch drag to look.</p>
-          <a href="https://browsergame.fun/games/robo-climb/">Full guide &amp; leaderboards</a>
+          <div class="controls-links-row">
+            <a href="https://browsergame.fun/games/robo-climb/">Full guide &amp; leaderboards</a>
+          </div>
         </section>
       </div>
       <canvas
@@ -208,7 +397,7 @@
       <div id="menu-root" class="ui-layer"></div>
       <div id="debug-root" class="ui-layer"></div>
       <div id="touch-root" class="ui-layer"></div>
-    </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

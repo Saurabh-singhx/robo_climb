@@ -63,6 +63,8 @@ export class Game {
   private readonly input: InputManager;
   private readonly orientationGuard: OrientationGuard;
   private readonly flow: StateMachine<GameFlowState, Game>;
+  private readonly isEmbedMode = new URLSearchParams(window.location.search).get('embed') === '1';
+  private gameOpened = this.isEmbedMode;
 
   private runtime: Runtime3D | null = null;
   private runtimePromise: Promise<Runtime3D> | null = null;
@@ -131,6 +133,8 @@ export class Game {
       onPhotoCapture: () => this.capturePhoto(),
       onPhotoExit: () => this.setFlow('playing'),
       onOpenCommunity: () => this.communityModal.open(this.activeLevel.id),
+      onBackToSite: () => this.closeGameMenu(),
+      onScreenChange: () => this.syncBodyView(),
     });
 
     this.input = new InputManager(
@@ -176,6 +180,7 @@ export class Game {
         this.orientationGuard.setEnabled(false);
         if (this.flow.state === 'title') this.menus.showTitle(this.progress.getSave());
         else this.setFlow('title');
+        this.syncBodyView();
         document.querySelector<HTMLButtonElement>('[data-testid="btn-play"]')?.focus();
       },
       onPortraitChange: (portrait) => {
@@ -203,9 +208,14 @@ export class Game {
   public async start(): Promise<void> {
     initAnalytics();
     void this.backendSync.ensureSession();
+    if (this.isEmbedMode) {
+      document.body.dataset.embed = 'true';
+    }
+    this.bindSiteOpenButtons();
     this.bindEventBus();
     this.applySettings(this.progress.getSave().settings);
     this.flow.start(this);
+    this.syncBodyView();
   }
 
   private ensureRuntime(): Promise<Runtime3D> {
@@ -229,7 +239,10 @@ export class Game {
 
   /** Starts or restarts a specific level or Daily Tower. */
   public async startLevel(level: LevelDefinition, isRestart = false): Promise<void> {
-    if (this.orientationGuard.requestPlay(() => { void this.startLevel(level, isRestart); })) return;
+    if (this.orientationGuard.requestPlay(() => { void this.startLevel(level, isRestart); })) {
+      this.syncBodyView();
+      return;
+    }
     this.audioEngine.unlock();
     const gen = ++this.levelLaunchGen;
     let rt: Runtime3D;
@@ -273,9 +286,45 @@ export class Game {
     }
   }
 
+  private bindSiteOpenButtons(): void {
+    document.querySelectorAll<HTMLElement>('[data-open-game]').forEach((el) => {
+      el.addEventListener('click', () => this.openGameMenu());
+    });
+  }
+
+  public openGameMenu(): void {
+    this.gameOpened = true;
+    this.syncBodyView();
+    document.querySelector<HTMLButtonElement>('[data-testid="btn-play"]')?.focus();
+  }
+
+  public closeGameMenu(): void {
+    if (this.isEmbedMode) return;
+    this.gameOpened = false;
+    this.syncBodyView();
+    window.scrollTo(0, 0);
+    document.getElementById('btn-open-game')?.focus();
+  }
+
+  private syncBodyView(): void {
+    const isSiteView =
+      !this.gameOpened &&
+      !this.isEmbedMode &&
+      this.flow.state === 'title' &&
+      this.menus.getScreen() === 'title' &&
+      !this.orientationGuard.isPortraitBlocked();
+    const view = isSiteView ? 'site' : 'game';
+    document.body.dataset.view = view;
+    if (view === 'game') {
+      window.scrollTo(0, 0);
+    }
+    this.handleResize();
+  }
+
   private setFlow(next: GameFlowState): void {
     this.flow.transition(next, this);
     this.orientationGuard.setEnabled(next !== 'title' && next !== 'results');
+    this.syncBodyView();
   }
 
   private maybeEnterMobileFullscreen(): void {
