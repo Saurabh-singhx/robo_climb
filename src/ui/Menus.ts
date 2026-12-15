@@ -17,7 +17,6 @@ export interface MenuActions {
   onPhotoCapture: () => void;
   onPhotoExit: () => void;
   onOpenCommunity: () => void;
-  onBackToSite?: () => void;
   onScreenChange?: () => void;
 }
 
@@ -102,7 +101,6 @@ export class Menus {
           <div class="menu-header-bar">
             <div class="menu-intro-slot"></div>
             <div class="menu-header-actions">
-              <button type="button" class="menu-fullscreen-btn back-site-btn" data-act="back-site" data-testid="btn-back-site" aria-label="Back to game page">&larr; Game Page</button>
               <button type="button" class="menu-fullscreen-btn" data-act="fullscreen" data-testid="btn-menu-fullscreen" aria-label="Toggle fullscreen landscape">
                 ${FULLSCREEN_ICON_SVG}<span>${fsLabel}</span>
               </button>
@@ -119,7 +117,6 @@ export class Menus {
     if (this.intro) introSlot?.replaceWith(this.intro);
     if (this.controls) this.root.querySelector('.menu-panel')?.appendChild(this.controls);
     document.getElementById('game-landing')?.remove();
-    this.bindButton('back-site', () => this.actions.onBackToSite?.());
     this.bindButton('fullscreen', () => this.actions.onToggleFullscreen());
     this.bindButton('play', () => this.actions.onStartLevel(save.lastLevelId || 'level01'));
     this.bindButton('daily', () => this.actions.onStartDaily());

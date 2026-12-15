@@ -64,7 +64,6 @@ export class Game {
   private readonly orientationGuard: OrientationGuard;
   private readonly flow: StateMachine<GameFlowState, Game>;
   private readonly isEmbedMode = new URLSearchParams(window.location.search).get('embed') === '1';
-  private gameOpened = this.isEmbedMode;
 
   private runtime: Runtime3D | null = null;
   private runtimePromise: Promise<Runtime3D> | null = null;
@@ -133,7 +132,6 @@ export class Game {
       onPhotoCapture: () => this.capturePhoto(),
       onPhotoExit: () => this.setFlow('playing'),
       onOpenCommunity: () => this.communityModal.open(this.activeLevel.id),
-      onBackToSite: () => this.closeGameMenu(),
       onScreenChange: () => this.syncBodyView(),
     });
 
@@ -211,7 +209,6 @@ export class Game {
     if (this.isEmbedMode) {
       document.body.dataset.embed = 'true';
     }
-    this.bindSiteOpenButtons();
     this.bindEventBus();
     this.applySettings(this.progress.getSave().settings);
     this.flow.start(this);
@@ -286,38 +283,8 @@ export class Game {
     }
   }
 
-  private bindSiteOpenButtons(): void {
-    document.querySelectorAll<HTMLElement>('[data-open-game]').forEach((el) => {
-      el.addEventListener('click', () => this.openGameMenu());
-    });
-  }
-
-  public openGameMenu(): void {
-    this.gameOpened = true;
-    this.syncBodyView();
-    document.querySelector<HTMLButtonElement>('[data-testid="btn-play"]')?.focus();
-  }
-
-  public closeGameMenu(): void {
-    if (this.isEmbedMode) return;
-    this.gameOpened = false;
-    this.syncBodyView();
-    window.scrollTo(0, 0);
-    document.getElementById('btn-open-game')?.focus();
-  }
-
   private syncBodyView(): void {
-    const isSiteView =
-      !this.gameOpened &&
-      !this.isEmbedMode &&
-      this.flow.state === 'title' &&
-      this.menus.getScreen() === 'title' &&
-      !this.orientationGuard.isPortraitBlocked();
-    const view = isSiteView ? 'site' : 'game';
-    document.body.dataset.view = view;
-    if (view === 'game') {
-      window.scrollTo(0, 0);
-    }
+    document.body.dataset.view = 'game';
     this.handleResize();
   }
 

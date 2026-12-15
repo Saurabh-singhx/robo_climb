@@ -24,8 +24,8 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
 
     await stubCommunityApi(page);
     await page.goto('/');
-    await expect(page.locator('#site-showcase')).toBeVisible();
-    await expect(page.locator('#site-showcase video')).toBeVisible();
+    await expect(page.locator('.title-logo')).toHaveText('ROBO CLIMB');
+    await expect(page.locator('#game-canvas')).toBeVisible();
 
     // SEO metadata & semantic structure check
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -34,13 +34,7 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     );
     await expect(page.locator('h1')).toHaveCount(1);
     const jsonLdCount = await page.locator('script[type="application/ld+json"]').count();
-    expect(jsonLdCount).toBe(4);
-
-    // Click Play CTA on the hero page to open the in-game menu
-    await page.locator('[data-testid="btn-open-game"]').click();
-    await expect(page.locator('.title-logo')).toHaveText('ROBO CLIMB');
-    await expect(page.locator('#game-canvas')).toBeVisible();
-    await expect(page.locator('h1')).toHaveCount(1);
+    expect(jsonLdCount).toBe(1);
 
     // Open Settings and verify Touch Controls section exists
     await page.locator('[data-testid="btn-settings"]').click();
@@ -117,11 +111,9 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     await stubCommunityApi(page);
     await page.goto('/');
     await expect(page.locator('.orientation-guard')).toBeHidden();
-    await expect(page.locator('#site-showcase')).toBeVisible();
-    await expect(page.locator('h1')).toHaveCount(1);
-    await page.locator('[data-testid="btn-open-game"]').click();
     await expect(page.locator('#game-intro')).toBeVisible();
     await expect(page.locator('#game-controls')).toBeVisible();
+    await expect(page.locator('h1')).toHaveCount(1);
     await page.locator('[data-testid="btn-settings"]').click();
     await expect(page.locator('#s-touch-mode')).toBeVisible();
     await page.locator('[data-act="back"]').click();
