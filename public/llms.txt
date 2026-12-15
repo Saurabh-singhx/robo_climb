@@ -6,7 +6,7 @@
 
 - [Play Robo Climb](https://roboclimb.browsergame.fun/): Launch the 3D climbing game directly in your browser with no download required.
 - [Web App Manifest](https://roboclimb.browsergame.fun/manifest.webmanifest): Progressive web app metadata, icons, and display configuration.
-- [Sitemap](https://roboclimb.browsergame.fun/sitemap.xml): Canonical URL index for crawlers.
+- [Game Guide & Leaderboard](https://browsergame.fun/games/robo-climb/): Canonical guide, tower overview, comments, and global leaderboard on browsergame.fun.
 - [Agentic Resource Discovery](https://roboclimb.browsergame.fun/.well-known/ard.json): ARD manifest for agentic resource discovery.
 
 ## Game Modes & Features
