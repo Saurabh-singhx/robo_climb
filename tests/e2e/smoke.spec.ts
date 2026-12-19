@@ -2,13 +2,19 @@ import { expect, test, type Page } from '@playwright/test';
 
 // UI/gameplay checks must not create sessions or scores on the production backend.
 async function stubCommunityApi(page: Page): Promise<void> {
-  await page.route('https://api.browsergame.fun/**', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ player: { id: 'test-player', handle: 'Test climber' }, sessionId: 'test-run', items: [], nextCursor: null }),
-  }));
+  await page.route('https://api.browsergame.fun/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        player: { id: 'test-player', handle: 'Test climber' },
+        sessionId: 'test-run',
+        items: [],
+        nextCursor: null,
+      }),
+    }),
+  );
 }
-
 
 test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
   test('desktop: renders SEO metadata, title, settings, level select, gameplay, pause, and zero errors', async ({
@@ -27,14 +33,19 @@ test.describe('Robo Climb Desktop, Mobile & SEO Verification', () => {
     await expect(page.locator('.title-logo')).toHaveText('ROBO CLIMB');
     await expect(page.locator('#game-canvas')).toBeVisible();
 
-    // SEO metadata & semantic structure check
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      'https://roboclimb.browsergame.fun/',
+    // Runtime-only subdomain SEO & semantic structure check (noindex, nofollow; no canonical/JSON-LD)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow',
     );
+    await expect(page.locator('meta[name="googlebot"]')).toHaveAttribute(
+      'content',
+      'noindex, nofollow',
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
     await expect(page.locator('h1')).toHaveCount(1);
     const jsonLdCount = await page.locator('script[type="application/ld+json"]').count();
-    expect(jsonLdCount).toBe(1);
+    expect(jsonLdCount).toBe(0);
 
     // Open Settings and verify Touch Controls section exists
     await page.locator('[data-testid="btn-settings"]').click();
