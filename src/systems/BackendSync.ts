@@ -43,7 +43,8 @@ export class BackendSync {
     this.activeSessionId = null;
     this.activeLevelId = levelId;
     try {
-      await this.ensureSession();
+      const player = await this.ensureSession();
+      if (!player) return;
       const res = await bgClient.startRun('robo_climb', levelId);
       if (this.activeLevelId === levelId) {
         this.activeSessionId = res.sessionId;

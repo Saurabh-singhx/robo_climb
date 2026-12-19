@@ -213,6 +213,13 @@ export class Game {
     this.applySettings(this.progress.getSave().settings);
     this.flow.start(this);
     this.syncBodyView();
+    if (
+      new URLSearchParams(window.location.search).get('autoplay') === '1' &&
+      !this.orientationGuard.isPortraitBlocked()
+    ) {
+      const level = getLevelById(this.progress.getSave().lastLevelId) ?? LEVELS[0]!;
+      void this.startLevel(level);
+    }
   }
 
   private ensureRuntime(): Promise<Runtime3D> {
